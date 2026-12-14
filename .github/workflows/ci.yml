@@ -48,7 +48,9 @@ jobs:
           python3 scripts/validate_release.py --dist-dir dist
 
       - name: Install Playwright browsers (Chromium, Firefox, WebKit)
-        run: npx playwright-core install --with-deps chromium firefox webkit
+        run: |
+          sudo sed -i 's|azure\.archive\.ubuntu\.com|archive.ubuntu.com|g' /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list 2>/dev/null || true
+          npx playwright-core install --with-deps chromium firefox webkit
 
       - name: Run Playwright E2E on Chromium, Firefox, and WebKit
         run: |

@@ -1,0 +1,19 @@
+{
+  "name": "earnerer",
+  "version": "3.2.1",
+  "private": true,
+  "type": "module",
+  "description": "EarnErer — Independent opportunity desk for the Base ecosystem (static site, zero runtime dependencies).",
+  "license": "MIT",
+  "scripts": {
+    "pipeline": "python3 scripts/update.py",
+    "build": "python3 scripts/build_dist.py && python3 scripts/validate_release.py",
+    "serve": "python3 -m http.server 8765 --directory dist",
+    "test:py": "python3 -m unittest discover -s tests -p \"test_pipeline.py\" -v",
+    "test:js": "node --test tests/test_frontend_logic.mjs",
+    "test:e2e": "node tests/e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}

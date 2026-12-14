@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EarnErer — Independent opportunity desk for the Base ecosystem</title>
+  <meta name="description" content="Independent Base ecosystem opportunity desk: reviewed earning routes, local-first opportunity matching, deterministic reward and agent unit-economics calculators, and licensed CC BY 4.0 Base network activity.">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'">
+  <link rel="canonical" href="https://dogukanerer.github.io/earnerer/">
+  <link rel="alternate" type="application/atom+xml" title="EarnErer — Base Ecosystem Dispatch" href="./atom.xml">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="EarnErer — Independent opportunity desk for the Base ecosystem">
+  <meta property="og:description" content="Curated Base earning routes, local-first opportunity matching, reward and agent unit-economics calculators, and licensed CC BY 4.0 Base network metrics.">
+  <meta property="og:url" content="https://dogukanerer.github.io/earnerer/">
+  <meta property="og:image" content="https://dogukanerer.github.io/earnerer/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="EarnErer — Independent opportunity desk for the Base ecosystem">
+  <meta name="twitter:description" content="Curated Base earning routes, local-first opportunity matching, reward and agent unit-economics calculators, and licensed CC BY 4.0 Base network metrics.">
+  <meta name="twitter:image" content="https://dogukanerer.github.io/earnerer/assets/og-image.png">
+  <link rel="preload" href="./data/earnerer.json" as="fetch" crossorigin>
+  <link rel="stylesheet" href="./src/css/fonts.css">
+  <link rel="stylesheet" href="./src/css/style.css">
+</head>
+<body>
+  <a class="skip" id="skip-link" href="#main">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="#today" id="home-link">
+        <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="10" fill="#0d0f12"/>
+          <rect x="10" y="12" width="4" height="40" fill="#0038ff"/>
+          <path d="M20 14h28v5H26v10h19v5H26v11h24v5H20V14z" fill="#f7f7f5"/>
+          <circle cx="51" cy="47.5" r="3" fill="#0038ff"/>
+        </svg>
+        <span class="wordmark">earn<b>erer.</b></span>
+        <span class="tagline" id="tagline">Base edition</span>
+      </a>
+      <div class="top-act">
+        <button type="button" class="pill" id="health-pill" title="View source rights and health">Checking…</button>
+        <button type="button" class="btn-s" id="search-jump">Search (/)</button>
+        <button type="button" class="btn-s" id="refresh-btn">Refresh</button>
+        <button type="button" class="btn-s mono" id="lang-btn" title="Switch language">TR</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="ticker" aria-label="Base ecosystem summary">
+    <div class="ticker-in" id="ticker"></div>
+  </section>
+
+  <div class="navwrap">
+    <nav class="nav-in" id="main-nav" aria-label="Primary navigation"></nav>
+  </div>
+
+  <div class="banner" id="offline-banner" role="status" hidden></div>
+
+  <main id="main" tabindex="-1"></main>
+
+  <div class="backdrop" id="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="drawer">
+      <div class="drawer-top">
+        <button type="button" class="btn-s" id="drawer-close">Close</button>
+      </div>
+      <div id="drawer-content"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer>
+    <div class="foot-in">
+      <span id="footer-disclaimer">Independent software by EarnErer. Not affiliated with or endorsed by Base, Coinbase, Virtuals, Kaito, or any listed project.</span>
+      <span class="mono">EarnErer V3.2 · <a href="./atom.xml" target="_blank" rel="noopener noreferrer">Atom</a> · <a href="./api/v3/index.json" target="_blank" rel="noopener noreferrer">API v3</a> · <a href="./manifest.json" target="_blank" rel="noopener noreferrer">Manifest</a> · <a href="./LICENSE" target="_blank" rel="noopener noreferrer">Code MIT</a> · <a href="./DATA_LICENSE.md" target="_blank" rel="noopener noreferrer">Data CC BY 4.0</a> · <a href="./NOTICE" target="_blank" rel="noopener noreferrer">Notice</a> · <a href="#index&amp;sub=privacy" id="footer-privacy-link">Privacy</a> · <a href="./assets/fonts/OFL-IBM-Plex.txt" target="_blank" rel="noopener noreferrer">IBM Plex OFL</a> · <a href="./assets/fonts/OFL-Instrument-Serif.txt" target="_blank" rel="noopener noreferrer">Instrument Serif OFL</a> · <a href="https://github.com/dogukanerer/earnerer" target="_blank" rel="noopener noreferrer">GitHub ↗</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/js/app.js"></script>
+</body>
+</html>

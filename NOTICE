@@ -1,0 +1,24 @@
+EarnErer — Base Edition
+Copyright (c) 2026 Dogukan Erer
+
+This software and original editorial content are licensed under the MIT License (see LICENSE).
+
+INDEPENDENCE NOTICE
+EarnErer is an independent software product. It is not affiliated with, endorsed by,
+sponsored by, or officially connected to Base, Coinbase, growthepie, Virtuals, Kaito,
+or any external protocol or portal referenced as a link-only resource. "Base" is used
+solely as a factual descriptor of the supported blockchain ecosystem.
+
+THIRD-PARTY DATA ATTRIBUTION
+Base chain daily transaction count (txcount) and daily active addresses (daa):
+  Source: growthepie (https://www.growthepie.com)
+  License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+  License URL: https://creativecommons.org/licenses/by/4.0/
+  Terms URL: https://www.growthepie.com/data-terms
+  Changes made: Selected Base chain complete UTC daily txcount and daa for the last 90 days;
+  excluded incomplete current UTC day; preserved missing days as null; computed comparable
+  7d/30d sums for txcount and 7d/30d daily averages (not unique addresses) for daa.
+
+THIRD-PARTY FONT LICENSES
+  IBM Plex Sans & IBM Plex Mono — SIL Open Font License 1.1 (assets/fonts/OFL-IBM-Plex.txt)
+  Instrument Serif — SIL Open Font License 1.1 (assets/fonts/OFL-Instrument-Serif.txt)

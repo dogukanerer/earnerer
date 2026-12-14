@@ -1,0 +1,57 @@
+name: CI Quality Gates
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ["feat/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dev dependencies
+        run: npm ci
+
+      - name: Run Python unit, policy, quota & provenance tests
+        run: python3 -m unittest discover -s tests -p "test_pipeline.py" -v
+
+      - name: Run JavaScript unit tests
+        run: node --test tests/test_frontend_logic.mjs
+
+      - name: Build offline dist artifact and validate provenance + manifest
+        run: |
+          python3 scripts/update.py --offline --output-dir _stage
+          python3 scripts/build_dist.py --data-root _stage --dist-dir dist
+          python3 scripts/validate_release.py --dist-dir dist
+
+      - name: Install Playwright browsers (Chromium, Firefox, WebKit)
+        run: npx playwright-core install --with-deps chromium firefox webkit
+
+      - name: Run Playwright E2E on Chromium, Firefox, and WebKit
+        run: |
+          DIST_DIR=dist BROWSER=chromium node tests/e2e.mjs
+          DIST_DIR=dist BROWSER=firefox node tests/e2e.mjs
+          DIST_DIR=dist BROWSER=webkit node tests/e2e.mjs

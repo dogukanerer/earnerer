@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dogukanerer.github.io/earnerer/sitemap.xml

@@ -10,6 +10,31 @@ import {
   statusSelect, rightsBadge, transportBadge, kv
 } from './ui.js';
 
+const PORTAL_URLS = {
+  immunefi: 'https://immunefi.com/',
+  cantina: 'https://cantina.xyz/',
+  sherlock: 'https://audits.sherlock.xyz/contests',
+  virtuals_acp: 'https://app.virtuals.io/',
+  bountycaster: 'https://www.bountycaster.xyz/',
+  basebounty: 'https://www.basebounty.app/'
+};
+
+function cleanSourceStatusBadge(ctx, s) {
+  if (s.source_id === 'growthepie_base_chain') {
+    const ts = s.transportState;
+    if (ts === 'FEED_VERIFIED') return el('span', { class: 'tag tag-ok' }, ctx.t('srcBadgeActive'));
+    if (ts === 'FEED_STALE' || ts === 'STALE' || ts === 'DEGRADED') return el('span', { class: 'tag tag-warn' }, ctx.t('srcBadgeStale'));
+    if (ts === 'FEED_DISABLED_RIGHTS') return el('span', { class: 'tag tag-bad' }, ctx.t('srcBadgeDisabled'));
+    return el('span', { class: 'tag tag-warn' }, ctx.t('srcBadgeUnavailable'));
+  }
+  if (s.rightsState === 'OWN_ORIGINAL') return el('span', { class: 'tag tag-ok' }, ctx.t('srcBadgeOriginal'));
+  return el('span', { class: 'tag tag-ref' }, ctx.t('srcBadgePortal'));
+}
+
+function visibleSources(ctx) {
+  return (ctx.statusDoc?.sources || []).filter((s) => s.rightsState !== 'DISABLED_RIGHTS');
+}
+
 const SKILLS = ['Solidity', 'TypeScript', 'Python', 'AI / Agents', 'Security / Audits', 'Writing', 'Design', 'Video', 'Community', 'Testing'];
 
 function fmtPct(v) {
@@ -112,15 +137,16 @@ export function today(ctx) {
       : el('p', { class: 'muted' }, ctx.t('noDeadlinesYet'))
   );
 
-  const sources = (ctx.statusDoc?.sources || []).slice(0, 8);
+  const sources = visibleSources(ctx).slice(0, 9);
   const healthCard = el('div', { class: 'rail block' },
     el('h2', { class: 'rail-h' }, ctx.t('healthRailTitle')),
     el('ul', { class: 'plain health' }, sources.map((s) => {
-      const ok = s.transportState === 'FEED_VERIFIED' || s.transportState === 'LOCAL_VALIDATED';
+      const activeOk = s.transportState === 'FEED_VERIFIED' || s.transportState === 'LOCAL_VALIDATED';
+      const isPortal = s.rightsState === 'LINK_ONLY';
       return el('li', null,
-        el('span', { class: 'dot' + (ok ? '' : ' bad'), 'aria-hidden': 'true' }),
+        el('span', { class: 'dot' + (activeOk ? '' : isPortal ? ' muted' : ' bad'), 'aria-hidden': 'true' }),
         el('span', null, s.name),
-        rightsBadge(ctx, s.rightsState)
+        cleanSourceStatusBadge(ctx, s)
       );
     })),
     el('div', { class: 'btnrow' },
@@ -752,27 +778,69 @@ export function index(ctx) {
       outBox
     );
   } else if (sub === 'sources') {
-    const sources = ctx.statusDoc?.sources || [];
+    const allVis = visibleSources(ctx);
+    const activeRows = allVis.filter((s) => s.rightsState !== 'LINK_ONLY');
+    const portalRows = allVis.filter((s) => s.rightsState === 'LINK_ONLY');
+
+    const activeMeta = (s) => {
+      if (s.source_id === 'growthepie_base_chain') {
+        return {
+          link: extLink('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'),
+          desc: ctx.t('srcDescGrowthepie')
+        };
+      }
+      if (s.source_id === 'curated_routes') {
+        return {
+          link: el('a', { href: './LICENSE', target: '_blank', rel: 'noopener noreferrer' }, 'MIT'),
+          desc: ctx.t('srcDescRoutes')
+        };
+      }
+      return {
+        link: el('a', { href: './LICENSE', target: '_blank', rel: 'noopener noreferrer' }, 'MIT'),
+        desc: ctx.t('srcDescProjects')
+      };
+    };
+
+    const makeTable = (rows, isPortal) => el('div', { class: 'tablewrap' }, el('table', null,
+      el('thead', null, el('tr', null,
+        el('th', null, ctx.t('colSource')),
+        el('th', null, ctx.t('colStatus')),
+        el('th', null, ctx.t('colLicense')),
+        el('th', null, ctx.t('colNotes'))
+      )),
+      el('tbody', null, rows.map((s) => {
+        if (isPortal) {
+          return el('tr', null,
+            el('td', null, el('strong', null, s.name)),
+            el('td', null, cleanSourceStatusBadge(ctx, s)),
+            el('td', null, extLink(PORTAL_URLS[s.source_id] || s.evidenceUrl, ctx.t('srcOpenPortal'))),
+            el('td', null, ctx.t('srcDescPortal'))
+          );
+        }
+        const m = activeMeta(s);
+        return el('tr', null,
+          el('td', null, el('strong', null, s.name)),
+          el('td', null, cleanSourceStatusBadge(ctx, s)),
+          el('td', null, m.link),
+          el('td', null, m.desc)
+        );
+      }))
+    ));
+
     body = el('div', null,
       el('p', { class: 'note' }, ctx.t('sourcesTableNote')),
-      el('div', { class: 'tablewrap' }, el('table', null,
-        el('thead', null, el('tr', null,
-          el('th', null, ctx.t('colSource')),
-          el('th', null, ctx.t('colRights')),
-          el('th', null, ctx.t('colTransport')),
-          el('th', null, ctx.t('colLicense')),
-          el('th', null, ctx.t('colReviewed')),
-          el('th', null, ctx.t('colNotes'))
-        )),
-        el('tbody', null, sources.map((s) => el('tr', null,
-          el('td', null, el('strong', null, s.name)),
-          el('td', null, rightsBadge(ctx, s.rightsState)),
-          el('td', null, transportBadge(ctx, s.transportState)),
-          el('td', null, extLink(s.evidenceUrl || s.licenseUri, s.licenseVersion || 'Terms')),
-          el('td', { class: 'mono muted' }, `${s.reviewedDate} → ${s.nextReviewDate}`),
-          el('td', null, s.note)
-        )))
-      ))
+      el('section', { class: 'block' },
+        sectionHead('h2', ctx.t('srcSecActive'), String(activeRows.length)),
+        makeTable(activeRows, false)
+      ),
+      el('section', { class: 'block' },
+        sectionHead('h2', ctx.t('srcSecPortals'), String(portalRows.length)),
+        makeTable(portalRows, true)
+      ),
+      el('p', { class: 'note' },
+        ctx.t('srcGovPrefix'),
+        extLink('https://github.com/dogukanerer/earnerer/blob/main/SOURCES.md', 'SOURCES.md')
+      )
     );
   } else {
     body = el('div', { class: 'block' },

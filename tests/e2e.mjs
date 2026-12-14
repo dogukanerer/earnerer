@@ -162,13 +162,21 @@ async function main() {
     await page.click('button:has-text("Base Network")');
     await page.waitForSelector('main h2');
 
-    // 5. Index sub-tabs: Reward Math, Sources & Rights, Privacy & Methodology
+    // 5. Index sub-tabs: Reward Math, Sources & Licenses (clean UI), Privacy & Methodology
     await page.click('button.tab[data-tab="index"]');
     await page.click('button:has-text("Reward Math")');
     await page.waitForSelector('#rm-bond');
     await page.fill('#rm-bond', '200');
-    await page.click('button:has-text("Sources & Rights")');
-    await page.waitForFunction(() => document.body.innerText.includes('growthepie'));
+    await page.click('button:has-text("Sources & Licenses")');
+    await page.waitForFunction(() => document.body.innerText.includes('Official Ecosystem Portals'));
+    const srcText = await page.locator('main').innerText();
+    assert.match(srcText, /Active Data & Original Content/);
+    assert.match(srcText, /Official Portal/);
+    assert.match(srcText, /SOURCES\.md/);
+    assert.ok(!/DefiLlama|CDP ToS|Terms §§7-8|NOT INGESTED|2026-12-14 →|draft request/i.test(srcText), 'Sources UI must not show internal compliance/defensive strings');
+    if (SCREENSHOT_DIR) {
+      await page.screenshot({ path: path.join(SCREENSHOT_DIR, `desktop-sources-${ENGINE}.png`), fullPage: true });
+    }
     await page.click('button:has-text("Privacy & Methodology")');
     await page.waitForFunction(() => document.body.innerText.includes('earnerer_base_v3'));
 
@@ -177,15 +185,23 @@ async function main() {
     await page.waitForSelector('.pgrid .proj', { timeout: 10000 });
     assert.ok((await page.locator('.pgrid .proj').count()) >= 18);
 
-    // 7. Turkish language toggle + 7g Ort. DAA check
+    // 7. Turkish language toggle + 7g Ort. DAA & clean Turkish Sources table check
     await page.click('#lang-btn');
     await page.waitForFunction(() => document.documentElement.lang === 'tr');
     await page.click('button.tab[data-tab="today"]');
     const trBody = await page.locator('body').innerText();
     assert.match(trBody, /Lisanslı Base Ağ Aktivitesi|Lisanslı growthepie/);
+    assert.ok(!/DefiLlama|DISABLED \(RIGHTS\)|DEVRE DIŞI \(HAKLAR\)/i.test(trBody), 'Today rail must not show disabled internal rows');
     if (trBody.includes('7g Ort. DAA')) {
       assert.match(trBody, /benzersiz adres değildir/i);
     }
+    await page.click('button.tab[data-tab="index"]');
+    await page.click('button:has-text("Kaynaklar ve Lisanslar")');
+    await page.waitForFunction(() => document.body.innerText.includes('Resmî Ekosistem Portalları'));
+    const trSrc = await page.locator('main').innerText();
+    assert.match(trSrc, /Resmî Portal/);
+    assert.match(trSrc, /Tam veri yönetişimi/);
+    assert.ok(!/DefiLlama|CDP ToS|Terms §§7-8|NOT INGESTED|2026-12-14 →/i.test(trSrc));
     await page.click('#lang-btn');
     await page.waitForFunction(() => document.documentElement.lang === 'en');
 

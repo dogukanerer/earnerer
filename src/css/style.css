@@ -131,6 +131,7 @@ h3 { font-size: 1.05rem; line-height: 1.3; font-weight: 600; margin: 0; }
 .health li:last-child { border-bottom: 0; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
 .dot.bad { background: var(--warn); }
+.dot.muted { background: var(--rule); }
 
 .note { font-size: 0.86rem; color: var(--muted); margin: 10px 0; padding: 9px 12px; background: var(--surface-2); border-left: 3px solid var(--rule-strong); }
 .note.warn { background: var(--warn-soft); color: var(--warn); border-left-color: var(--warn); }

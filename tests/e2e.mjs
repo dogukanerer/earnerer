@@ -94,6 +94,15 @@ async function main() {
       }
     });
 
+    // Seed sibling shared-origin keys to prove EarnErer never clears or mutates them
+    await page.addInitScript(() => {
+      try {
+        localStorage.setItem('earnerer_studio_v5_sentinel', 'keep-studio');
+        localStorage.setItem('erer.research-lab.sentinel', 'keep-research');
+        localStorage.setItem('erer.evidence.views.v1', 'keep-evidence');
+      } catch { /* ignore */ }
+    });
+
     await page.goto(baseUrl, { waitUntil: 'load', timeout: 25000 });
     await page.waitForSelector('h1', { timeout: 15000 });
 
@@ -114,13 +123,50 @@ async function main() {
       await page.screenshot({ path: path.join(SCREENSHOT_DIR, `desktop-today-${ENGINE}.png`), fullPage: false });
     }
 
-    // 2. Navigate all 9 tabs
-    const tabs = ['today', 'explore', 'match', 'delta', 'agents', 'creators', 'projects', 'index', 'workspace'];
+    // 2. Navigate all 10 tabs (V3.2 + V4 Decision Lab)
+    const tabs = ['today', 'lab', 'explore', 'match', 'delta', 'agents', 'creators', 'projects', 'index', 'workspace'];
     for (const tab of tabs) {
       await page.click(`button.tab[data-tab="${tab}"]`);
       await page.waitForSelector('main h1', { timeout: 10000 });
       const h1 = await page.locator('main h1').textContent();
       assert.ok(h1 && h1.trim().length > 2, `Empty h1 on tab ${tab}`);
+    }
+
+    // 2b. V4 Decision Lab: all 3 deterministic modules, synthetic/NFA notices, zero-denominator guard, EN/TR, screenshots
+    await page.click('button.tab[data-tab="lab"]');
+    await page.waitForSelector('#lab-airdrop-out');
+    const labAdTxt = await page.locator('main').innerText();
+    assert.match(labAdTxt, /SYNTHETIC EXAMPLE — ENTER YOUR OWN ASSUMPTIONS/);
+    assert.match(labAdTxt, /Not financial advice/i);
+    if (SCREENSHOT_DIR) {
+      await page.screenshot({ path: path.join(SCREENSHOT_DIR, `desktop-lab-airdrop-${ENGINE}.png`), fullPage: false });
+    }
+    // Boundary guard: 0 TVL -> safe N/A validation alert
+    await page.fill('#ad-pool-tvl', '0');
+    await page.waitForSelector('#lab-validation-msg');
+    await page.click('#lab-reset-airdrop');
+    await page.waitForFunction(() => !document.getElementById('lab-validation-msg'));
+
+    // Module 2: Incentive Dilution
+    await page.click('button[data-lab-sub="dilution"]');
+    await page.waitForSelector('#lab-dilution-out');
+    const labDilTxt = await page.locator('main').innerText();
+    assert.match(labDilTxt, /SYNTHETIC EXAMPLE — ENTER YOUR OWN ASSUMPTIONS/);
+    assert.match(labDilTxt, /Self-dilution/i);
+    await page.click('button:has-text("90d")');
+    await page.waitForFunction(() => document.getElementById('dil-days').value === '90');
+    if (SCREENSHOT_DIR) {
+      await page.screenshot({ path: path.join(SCREENSHOT_DIR, `desktop-lab-dilution-${ENGINE}.png`), fullPage: false });
+    }
+
+    // Module 3: Token Unlock & Buyback Reality Desk
+    await page.click('button[data-lab-sub="unlock"]');
+    await page.waitForSelector('#lab-unlock-out');
+    const labUnlTxt = await page.locator('main').innerText();
+    assert.match(labUnlTxt, /GROSS NOMINAL GAP/i);
+    assert.match(labUnlTxt, /NOT realized selling/i);
+    if (SCREENSHOT_DIR) {
+      await page.screenshot({ path: path.join(SCREENSHOT_DIR, `desktop-lab-unlock-${ENGINE}.png`), fullPage: false });
     }
 
     // 3. Explore: Add Private Opportunity, persist across reload, drawer Escape focus
@@ -213,17 +259,36 @@ async function main() {
     await page.click('#refresh-btn');
     await page.waitForFunction(() => !document.getElementById('refresh-btn').disabled, { timeout: 10000 });
 
-    // 10. Multi-viewport overflow checks (320..1440)
-    for (const w of [320, 375, 390, 768, 1024, 1440]) {
+    // 10. Multi-viewport overflow checks (320..1920) across Today & V4 Decision Lab
+    for (const w of [320, 375, 390, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width: w, height: 844 });
       await page.click('button.tab[data-tab="today"]');
       await page.waitForSelector('main h1');
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      assert.ok(overflow <= 2, `Horizontal overflow ${overflow}px at viewport width ${w}px`);
+      assert.ok(overflow <= 2, `Horizontal overflow ${overflow}px at viewport width ${w}px (today)`);
       if (w === 390 && SCREENSHOT_DIR) {
         await page.screenshot({ path: path.join(SCREENSHOT_DIR, `mobile-today-${ENGINE}.png`), fullPage: false });
       }
+      await page.click('button.tab[data-tab="lab"]');
+      await page.waitForSelector('main h1');
+      const labOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      assert.ok(labOverflow <= 2, `Horizontal overflow ${labOverflow}px at viewport width ${w}px (lab)`);
+      if (w === 390 && SCREENSHOT_DIR) {
+        await page.screenshot({ path: path.join(SCREENSHOT_DIR, `mobile-lab-${ENGINE}.png`), fullPage: false });
+      }
     }
+
+    // 10b. Verify shared-origin localStorage isolation (sibling keys untouched, V4 key written)
+    const lsCheck = await page.evaluate(() => ({
+      studio: localStorage.getItem('earnerer_studio_v5_sentinel'),
+      research: localStorage.getItem('erer.research-lab.sentinel'),
+      evidence: localStorage.getItem('erer.evidence.views.v1'),
+      v4Lab: localStorage.getItem('earnerer_v4_decision_lab'),
+    }));
+    assert.equal(lsCheck.studio, 'keep-studio');
+    assert.equal(lsCheck.research, 'keep-research');
+    assert.equal(lsCheck.evidence, 'keep-evidence');
+    assert.ok(lsCheck.v4Lab && lsCheck.v4Lab.includes('"v":4'), 'V4 Decision Lab state must be saved under earnerer_v4_decision_lab');
 
     // 11. 200% zoom + reduced motion
     const rmCtx = await browser.newContext({ viewport: { width: 640, height: 720 }, reducedMotion: 'reduce' });

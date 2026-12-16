@@ -40,6 +40,8 @@ STATIC_ALLOWLIST = [
     "src/css/fonts.css",
     "src/css/style.css",
     "src/js/logic.js",
+    "src/js/decision_lab.js",
+    "src/js/decision_lab_view.js",
     "src/js/dom.js",
     "src/js/ui.js",
     "src/js/views.js",

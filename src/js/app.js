@@ -4,6 +4,7 @@ import {
   DEFAULT_FILTERS, loadWorkspace, saveWorkspaceDetailed,
   safeUrl, safeDecodeHash, sanitizePrivateOpp, sanitizeManualQuote, formatInt
 } from './logic.js';
+import { loadDecisionLabState, saveDecisionLabState } from './decision_lab.js';
 import { renderDrawer, ago, title } from './ui.js';
 import * as views from './views.js';
 
@@ -11,7 +12,7 @@ const CACHE_DATA = 'earnerer_cache_v3_main';
 const CACHE_STATUS = 'earnerer_cache_v3_status';
 const CACHE_HIST = 'earnerer_cache_v3_history';
 const CACHE_BRIEF = 'earnerer_cache_v3_brief';
-const TABS = ['today', 'explore', 'match', 'delta', 'agents', 'creators', 'projects', 'index', 'workspace'];
+const TABS = ['today', 'lab', 'explore', 'match', 'delta', 'agents', 'creators', 'projects', 'index', 'workspace'];
 
 const ls = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -44,6 +45,7 @@ function setHash(tab, extra = {}) {
 }
 
 const ws = loadWorkspace((k) => ls.get(k));
+const labState = loadDecisionLabState((k) => ls.get(k));
 const nowIso = new Date().toISOString();
 if (ws.lastVisit && Date.now() - Date.parse(ws.lastVisit) > 10 * 60 * 1000) {
   ws.prevVisit = ws.lastVisit;
@@ -55,6 +57,7 @@ const ctx = {
   lang: ws.lang === 'tr' ? 'tr' : 'en',
   t: makeT(ws.lang === 'tr' ? 'tr' : 'en'),
   ws,
+  lab: labState,
   data: null,
   statusDoc: null,
   hist: null,
@@ -66,6 +69,7 @@ const ctx = {
   filters: { ...DEFAULT_FILTERS },
   indexSub: 'index',
   agentSub: 'profit',
+  labSub: 'airdrop',
   openId: null,
   prevFocus: null,
   toastTimer: null,
@@ -77,6 +81,10 @@ const ctx = {
   saveWs() {
     ctx.ws.lang = ctx.lang;
     const res = saveWorkspaceDetailed((k, v) => ls.set(k, v), ctx.ws);
+    if (!res.ok) ctx.toast(ctx.t(res.quota ? 'storageQuota' : 'storageFail'));
+  },
+  saveLab() {
+    const res = saveDecisionLabState((k, v) => ls.set(k, v), ctx.lab);
     if (!res.ok) ctx.toast(ctx.t(res.quota ? 'storageQuota' : 'storageFail'));
   },
   toast(msg) {
@@ -99,6 +107,7 @@ const ctx = {
     if (TABS.includes(tab)) ctx.tab = tab;
     if (ctx.tab === 'index' && params.sub) ctx.indexSub = params.sub;
     if (ctx.tab === 'agents' && params.sub) ctx.agentSub = params.sub;
+    if (ctx.tab === 'lab' && params.sub) ctx.labSub = params.sub;
     ctx.openId = params.opp || null;
     setHash(ctx.tab, { sub: params.sub, opp: ctx.openId });
     ctx.rerender();
@@ -107,13 +116,13 @@ const ctx = {
   openOpp(id) {
     if (!ctx.openId) ctx.prevFocus = document.activeElement;
     ctx.openId = id;
-    setHash(ctx.tab, { sub: ctx.tab === 'index' ? ctx.indexSub : ctx.tab === 'agents' ? ctx.agentSub : null, opp: id });
+    setHash(ctx.tab, { sub: ctx.tab === 'index' ? ctx.indexSub : ctx.tab === 'agents' ? ctx.agentSub : ctx.tab === 'lab' ? ctx.labSub : null, opp: id });
     renderDrawerState();
   },
   closeOpp() {
     if (!ctx.openId) return;
     ctx.openId = null;
-    setHash(ctx.tab, { sub: ctx.tab === 'index' ? ctx.indexSub : ctx.tab === 'agents' ? ctx.agentSub : null });
+    setHash(ctx.tab, { sub: ctx.tab === 'index' ? ctx.indexSub : ctx.tab === 'agents' ? ctx.agentSub : ctx.tab === 'lab' ? ctx.labSub : null });
     renderDrawerState();
     const prev = ctx.prevFocus;
     ctx.prevFocus = null;
@@ -366,6 +375,7 @@ async function boot() {
   ctx.tab = route.tab;
   if (ctx.tab === 'index' && route.sub) ctx.indexSub = route.sub;
   if (ctx.tab === 'agents' && route.sub) ctx.agentSub = route.sub;
+  if (ctx.tab === 'lab' && route.sub) ctx.labSub = route.sub;
   ctx.openId = route.opp;
 
   document.getElementById('home-link')?.addEventListener('click', (e) => { e.preventDefault(); ctx.nav('today'); });
@@ -402,6 +412,7 @@ async function boot() {
     ctx.tab = r.tab;
     if (ctx.tab === 'index' && r.sub) ctx.indexSub = r.sub;
     if (ctx.tab === 'agents' && r.sub) ctx.agentSub = r.sub;
+    if (ctx.tab === 'lab' && r.sub) ctx.labSub = r.sub;
     ctx.openId = r.opp;
     ctx.rerender();
   });

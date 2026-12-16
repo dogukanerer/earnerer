@@ -155,9 +155,16 @@ def validate_dist(dist_dir, policy_path=ROOT / "sources" / "policy.json"):
     except Exception as e:
         errors.append(f"Schema/Provenance/XML validation failed: {e}")
 
-    # 6. Negative provenance, egress, and zero legacy-brand hygiene scan across ALL text files in dist/
+    # 6. Negative provenance, egress, zero localStorage.clear(), and zero legacy-brand/forbidden-platform hygiene scan
     denied_patterns = [p.lower() for p in (policy.get("deniedHostPatterns") or [])]
     legacy_brand_re = re.compile("earn" + "base", re.IGNORECASE)
+    forbidden_ui_re = re.compile(
+        "|".join([
+            "poly" + "market", "defi" + "llama", "coin" + "gecko", "mer" + "kl",
+            "mor" + "pho", "bin" + "ance", "pancake" + "swap", "glass" + "node",
+        ]),
+        re.IGNORECASE,
+    )
     for fp in dist.rglob("*"):
         if not fp.is_file():
             continue
@@ -171,6 +178,10 @@ def validate_dist(dist_dir, policy_path=ROOT / "sources" / "policy.json"):
                 errors.append(f"Denied host pattern {pat!r} found in dist/{rel}")
         if rel.startswith("src/js/") and "api.growthepie.com" in low:
             errors.append(f"Direct third-party API host found in browser JS dist/{rel}")
+        if rel.startswith("src/js/") and "localstorage.clear(" in low:
+            errors.append(f"Forbidden localStorage.clear() found in browser JS dist/{rel}")
+        if (rel.startswith("src/") or rel in ("index.html", "data/projects.json")) and forbidden_ui_re.search(txt):
+            errors.append(f"Forbidden platform reference found in dist/{rel}")
         if legacy_brand_re.search(txt):
             errors.append(f"Legacy brand reference leaked in dist/{rel}")
 

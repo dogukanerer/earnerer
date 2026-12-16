@@ -9,6 +9,11 @@ import {
   CATS, oppRow, sectionHead, empty, fmtDate, ago, title,
   statusSelect, rightsBadge, transportBadge, kv
 } from './ui.js';
+import { decisionLabView } from './decision_lab_view.js';
+
+export function lab(ctx) {
+  return decisionLabView(ctx);
+}
 
 const PORTAL_URLS = {
   immunefi: 'https://immunefi.com/',
@@ -102,6 +107,16 @@ export function today(ctx) {
     netBlock.append(el('p', { class: 'note warn' }, ctx.t('netUnavailable', { state: ns.transportState || 'UNAVAILABLE' })));
   }
 
+  const labLaunchBlock = el('section', { class: 'block' },
+    sectionHead('h2', ctx.t('todayLabTitle'), ctx.t('todayLabAside')),
+    el('p', { class: 'muted' }, ctx.t('todayLabDesc')),
+    el('div', { class: 'btnrow' },
+      el('button', { type: 'button', class: 'btn', onclick: () => ctx.nav('lab&sub=airdrop') }, ctx.t('todayLabCta1')),
+      el('button', { type: 'button', class: 'btn-s', onclick: () => ctx.nav('lab&sub=dilution') }, ctx.t('todayLabCta2')),
+      el('button', { type: 'button', class: 'btn-s', onclick: () => ctx.nav('lab&sub=unlock') }, ctx.t('todayLabCta3'))
+    )
+  );
+
   const briefBlock = brief ? el('section', { class: 'block' },
     sectionHead('h2', ctx.t('briefTitle'), brief.date),
     el('p', null, ctx.lang === 'tr' ? brief.summary_tr : brief.summary),
@@ -159,7 +174,7 @@ export function today(ctx) {
     el('h1', null, ctx.t('todayTitle')),
     el('p', { class: 'lede' }, ctx.t('todayLede')),
     el('div', { class: 'cols' },
-      el('div', { class: 'main-col' }, netBlock, briefBlock, routesBlock),
+      el('div', { class: 'main-col' }, netBlock, labLaunchBlock, briefBlock, routesBlock),
       el('aside', { class: 'side' }, dlCard, healthCard)
     )
   );
@@ -654,7 +669,7 @@ export function projects(ctx) {
         id: 'proj-q', type: 'search', value: projQ, placeholder: ctx.t('projSearch'),
         oninput: (e) => { projQ = e.target.value; ctx.rerender(); setTimeout(() => document.getElementById('proj-q')?.focus(), 0); }
       }),
-      el('select', { onchange: (e) => { projCat = e.target.value; ctx.rerender(); } },
+      el('select', { 'aria-label': ctx.t('category'), onchange: (e) => { projCat = e.target.value; ctx.rerender(); } },
         cats.map((c) => el('option', { value: c, selected: projCat === c }, c === 'all' ? ctx.t('projAllCats') : c))
       )
     ),

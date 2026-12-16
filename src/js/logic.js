@@ -505,8 +505,13 @@ export function importWorkspace(text) {
 }
 
 // ---------- exports ----------
+// Formula injection neutralization applies ONLY to text cells; finite numbers and strict negative numeric strings stay unquoted numeric.
+const PLAIN_NEG_NUMERIC_RE = /^-\d+(?:\.\d+)?$/;
 const csvCell = (v) => {
-  let s = v == null ? '' : String(v);
+  if (v == null) return '';
+  if (typeof v === 'number') return Number.isFinite(v) ? String(v) : '';
+  let s = String(v);
+  if (PLAIN_NEG_NUMERIC_RE.test(s)) return s;
   if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };

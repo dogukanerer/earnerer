@@ -35,11 +35,14 @@ jobs:
       - name: Install dev dependencies
         run: npm ci
 
-      - name: Run Python unit, policy, quota & provenance tests
-        run: python3 -m unittest discover -s tests -p "test_pipeline.py" -v
+      - name: Run Python unit, policy, quota, provenance & 60-digit Decimal parity tests
+        run: python3 -m unittest discover -s tests -p "test_*.py" -v
 
-      - name: Run JavaScript unit tests
-        run: node --test tests/test_frontend_logic.mjs
+      - name: Run JavaScript unit & V4 Decision Lab tests
+        run: node --test tests/test_frontend_logic.mjs tests/test_decision_lab.mjs
+
+      - name: Run standalone 60-digit Decimal parity verifier
+        run: python3 scripts/reproduce.py
 
       - name: Build offline dist artifact and validate provenance + manifest
         run: |
